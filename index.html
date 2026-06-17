@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IQC STUDIO - Mobile Build</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: #000000;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+            overflow-y: hidden;
+        }
+        
+        body.scrollable {
+            overflow-y: auto;
+            justify-content: flex-start;
+        }
+        
+        .gradient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        .gradient-pink {
+            position: absolute;
+            top: -100px;
+            right: -100px;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255, 64, 129, 0.4) 0%, rgba(255, 64, 129, 0) 70%);
+            filter: blur(60px);
+            animation: floatPink 15s ease-in-out infinite;
+        }
+        
+        .gradient-blue {
+            position: absolute;
+            bottom: -100px;
+            left: -100px;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(33, 150, 243, 0.4) 0%, rgba(33, 150, 243, 0) 70%);
+            filter: blur(60px);
+            animation: floatBlue 15s ease-in-out infinite;
+        }
+        
+        @keyframes floatPink {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, 30px) scale(1.1); }
+        }
+        
+        @keyframes floatBlue {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-30px, -30px) scale(1.1); }
+        }
+        
+        .container-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            width: 100%;
+            padding: 20px;
+        }
+        
+        body.scrollable .container-wrapper {
+            min-height: auto;
+            padding: 40px 20px;
+        }
+        
+        .mobile-container {
+            width: 100%;
+            max-width: 380px;
+            background: rgba(20, 20, 20, 0.9);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+            border: 1px solid #333333;
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(15px);
+            margin: auto;
+            opacity: 0;
+            transform: translateY(50px);
+            animation: fadeInUp 0.8s ease forwards;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .mobile-header {
+            margin-bottom: 25px;
+            position: relative;
+            animation: slideIn 0.6s ease 0.2s forwards;
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .header-left {
+            margin-bottom: 15px;
+        }
+        
+        .studio-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+        
+        .build-version {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #aaaaaa;
+            margin-bottom: 15px;
+        }
+        
+        .divider-line {
+            height: 1px;
+            background: #333333;
+            width: 100%;
+            margin: 10px 0 15px 0;
+        }
+        
+        .ready-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: rgba(0, 200, 83, 0.1);
+            color: #00c853;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #00c853;
+            animation: fadeIn 0.8s ease 0.4s forwards;
+            opacity: 0;
+        }
+        
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+        
+        .ready-dot {
+            width: 8px;
+            height: 8px;
+            background: #00c853;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.2); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        .input-section {
+            margin-bottom: 25px;
+            animation: fadeIn 0.8s ease 0.3s forwards;
+            opacity: 0;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-label {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .input-label i {
+            color: #aaaaaa;
+            font-size: 1rem;
+        }
+        
+        .message-input {
+            width: 100%;
+            padding: 14px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid #333333;
+            border-radius: 12px;
+            color: #ffffff;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .message-input:focus {
+            outline: none;
+            border-color: #555555;
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .generate-btn {
+            width: 100%;
+            padding: 18px;
+            background: #000000;
+            color: white;
+            border: 1px solid #333333;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 25px;
+            letter-spacing: 1px;
+            animation: fadeIn 0.8s ease 0.5s forwards;
+            opacity: 0;
+        }
+        
+        .generate-btn:hover {
+            background: #111111;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+        
+        .generate-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .mobile-footer {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #333333;
+            animation: fadeIn 0.8s ease 0.6s forwards;
+            opacity: 0;
+        }
+        
+        .whatsapp-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px;
+            background: rgba(25, 211, 102, 0.1);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s;
+            letter-spacing: 1px;
+            border: 1px solid rgba(25, 211, 102, 0.3);
+        }
+        
+        .whatsapp-btn:hover {
+            background: rgba(25, 211, 102, 0.2);
+        }
+        
+        .developer-credit {
+            text-align: center;
+            color: #aaaaaa;
+            font-size: 0.9rem;
+        }
+        
+        .dev-name {
+            color: #ffffff;
+            font-weight: 600;
+        }
+        
+        .result-section {
+            display: none;
+            margin-top: 20px;
+            text-align: center;
+            animation: fadeIn 0.5s;
+        }
+        
+        .result-section.active {
+            display: block;
+        }
+        
+        .image-container {
+            max-width: 100%;
+            margin: 0 auto 20px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #333333;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+        
+        .generated-image {
+            width: 100%;
+            display: block;
+        }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .action-btn {
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px solid #333333;
+        }
+        
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .download-btn {
+            background: rgba(255, 64, 129, 0.1);
+            color: white;
+        }
+        
+        .download-btn:hover {
+            background: rgba(255, 64, 129, 0.2);
+        }
+        
+        .new-btn {
+            background: rgba(33, 150, 243, 0.1);
+            color: white;
+        }
+        
+        .new-btn:hover {
+            background: rgba(33, 150, 243, 0.2);
+        }
+        
+        .error-message {
+            background: rgba(220, 53, 69, 0.1);
+            border: 1px solid rgba(220, 53, 69, 0.3);
+            color: #f8d7da;
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .error-message.active {
+            display: flex;
+        }
+        
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        
+        .loading-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid transparent;
+            border-top: 4px solid #ff4081;
+            border-right: 4px solid #2196f3;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: rgba(20, 20, 20, 0.9);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 1000;
+            transform: translateX(150%);
+            transition: transform 0.5s;
+            border: 1px solid #333333;
+            max-width: 300px;
+            backdrop-filter: blur(15px);
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification-icon {
+            font-size: 1.3rem;
+            color: #00c853;
+        }
+        
+        .notification-content h3 {
+            font-size: 1rem;
+            margin-bottom: 3px;
+        }
+        
+        .notification-content p {
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                min-height: 100vh;
+            }
+            
+            body.scrollable {
+                justify-content: flex-start;
+            }
+            
+            .mobile-container {
+                padding: 20px;
+                border-radius: 15px;
+                margin: auto;
+            }
+            
+            .container-wrapper {
+                padding: 10px;
+                min-height: 100vh;
+            }
+            
+            body.scrollable .container-wrapper {
+                padding: 20px 10px;
+                min-height: auto;
+            }
+            
+            .studio-title {
+                font-size: 1.5rem;
+            }
+            
+            .build-version {
+                font-size: 0.8rem;
+            }
+            
+            .generate-btn {
+                padding: 16px;
+                font-size: 1.1rem;
+            }
+            
+            .whatsapp-btn {
+                padding: 14px;
+                font-size: 0.95rem;
+            }
+            
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .gradient-pink {
+                width: 250px;
+                height: 250px;
+                top: -50px;
+                right: -50px;
+            }
+            
+            .gradient-blue {
+                width: 250px;
+                height: 250px;
+                bottom: -50px;
+                left: -50px;
+            }
+            
+            .notification {
+                top: 15px;
+                right: 15px;
+                left: 15px;
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="gradient-bg">
+        <div class="gradient-pink"></div>
+        <div class="gradient-blue"></div>
+    </div>
+    
+    <div class="container-wrapper">
+        <div class="mobile-container">
+            <div class="mobile-header">
+                <div class="header-left">
+                    <div class="studio-title">IQC STUDIO</div>
+                    <div class="build-version">MOBILE BUILD v3.0</div>
+                    <div class="divider-line"></div>
+                </div>
+                
+                <div class="ready-badge">
+                    <div class="ready-dot"></div>
+                    <div class="ready-text">READY</div>
+                </div>
+            </div>
+            
+            <div class="input-section">
+                <div class="input-group">
+                    <div class="input-label">
+                        <i class="fas fa-comment-dots"></i>
+                        PESAN CHAT
+                    </div>
+                    <input type="text" id="text" class="message-input" placeholder="Ketik pesan disini...">
+                </div>
+            </div>
+            
+            <div class="error-message" id="errorMessage">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="errorText">Terjadi kesalahan. Periksa input Anda dan coba lagi.</span>
+            </div>
+            
+            <button class="generate-btn" id="generateBtn">
+                <i class="fas fa-bolt"></i>
+                GENERATE IMAGE
+            </button>
+            
+            <div class="result-section" id="resultSection">
+                <div class="image-container">
+                    <img id="generatedImage" class="generated-image" src="" alt="Generated Image">
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="action-btn download-btn" id="downloadBtn">
+                        <i class="fas fa-download"></i>
+                        Download
+                    </button>
+                    <button class="action-btn new-btn" id="newBtn">
+                        <i class="fas fa-redo"></i>
+                        Buat Baru
+                    </button>
+                </div>
+            </div>
+            
+            <div class="mobile-footer">
+                <a href="https://whatsapp.com/channel/0029VbBVy25HQbRvVNjU8d10" target="_blank" class="whatsapp-btn">
+                    <i class="fab fa-whatsapp"></i>
+                     JOIN WA CHANNEL 
+                </a>
+                
+                <div class="developer-credit">
+                    DEV BY <span class="dev-name">LUTFIZX</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p class="loading-text">Generating Image...</p>
+    </div>
+    
+    <div class="notification" id="notification">
+        <div class="notification-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="notification-content">
+            <h3>Generate Selesai!</h3>
+            <p>Gambar berhasil dibuat dan siap diunduh</p>
+        </div>
+    </div>
+    
+    <script>
+        // DOM Elements
+        const generateBtn = document.getElementById('generateBtn');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const resultSection = document.getElementById('resultSection');
+        const generatedImage = document.getElementById('generatedImage');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const newBtn = document.getElementById('newBtn');
+        const textInput = document.getElementById('text');
+        const errorMessage = document.getElementById('errorMessage');
+        const errorText = document.getElementById('errorText');
+        const notification = document.getElementById('notification');
+        
+        // Variables
+        let currentImageUrl = '';
+        
+        // Show notification
+        function showNotification() {
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 5000);
+        }
+        
+        // Show error message
+        function showError(message) {
+            errorText.textContent = message;
+            errorMessage.classList.add('active');
+            
+            setTimeout(() => {
+                errorMessage.classList.remove('active');
+            }, 5000);
+        }
+        
+        // Aktifkan scroll pada body
+        function enableScroll() {
+            document.body.classList.add('scrollable');
+        }
+        
+        // Nonaktifkan scroll pada body
+        function disableScroll() {
+            document.body.classList.remove('scrollable');
+            window.scrollTo(0, 0);
+        }
+        
+        // Generate image using API baru
+        generateBtn.addEventListener('click', async function() {
+            const text = textInput.value.trim();
+            
+            // Validasi input
+            if (!text) {
+                showError('Harap isi pesan chat terlebih dahulu.');
+                return;
+            }
+            
+            // Show loading overlay
+            loadingOverlay.classList.add('active');
+            errorMessage.classList.remove('active');
+            
+            try {
+                // Build API URL dengan parameter prompt
+                const apiUrl = `https://api-faa.my.id/faa/iqc?prompt=${encodeURIComponent(text)}`;
+                
+                console.log('Mengambil gambar dari API:', apiUrl);
+                
+                // Fetch gambar dari API dengan timeout
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 30000);
+                
+                const response = await fetch(apiUrl, {
+                    signal: controller.signal,
+                    mode: 'cors'
+                });
+                
+                clearTimeout(timeoutId);
+                
+                if (!response.ok) {
+                    throw new Error(`API error: ${response.status} - ${response.statusText}`);
+                }
+                
+                // Check if response is an image
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('image')) {
+                    // Try to read as text to see error message
+                    const textResponse = await response.text();
+                    console.error('Response bukan gambar:', textResponse.substring(0, 100));
+                    throw new Error('API tidak mengembalikan gambar. Mungkin parameter salah atau API down.');
+                }
+                
+                // Get image as blob
+                const imageBlob = await response.blob();
+                
+                // Check if blob is empty
+                if (imageBlob.size === 0) {
+                    throw new Error('Gambar yang diterima kosong');
+                }
+                
+                // Create object URL dari blob
+                if (currentImageUrl) {
+                    URL.revokeObjectURL(currentImageUrl);
+                }
+                currentImageUrl = URL.createObjectURL(imageBlob);
+                generatedImage.src = currentImageUrl;
+                
+                // Tunggu gambar selesai load
+                await new Promise((resolve, reject) => {
+                    generatedImage.onload = resolve;
+                    generatedImage.onerror = () => reject(new Error('Gagal memuat gambar dari URL'));
+                });
+                
+                // Hide loading overlay
+                loadingOverlay.classList.remove('active');
+                
+                // Show result section
+                resultSection.classList.add('active');
+                
+                // Aktifkan scroll pada body
+                enableScroll();
+                
+                // Show notification
+                showNotification();
+                
+                // Scroll ke hasil gambar
+                resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                
+            } catch (error) {
+                console.error('Error generating image:', error);
+                loadingOverlay.classList.remove('active');
+                
+                if (error.name === 'AbortError') {
+                    showError('Waktu permintaan habis. Coba lagi atau periksa koneksi internet.');
+                } else if (error.message.includes('CORS')) {
+                    showError('Masalah CORS. API mungkin memblokir permintaan dari browser ini.');
+                } else {
+                    showError(`Gagal membuat gambar: ${error.message}. Coba dengan parameter lain atau cek API.`);
+                }
+                
+                // Tampilkan contoh API URL untuk debugging
+                console.log('Contoh URL API yang benar:', `https://api-faa.my.id/faa/iqc?prompt=${encodeURIComponent(text)}`);
+            }
+        });
+        
+        // Download image
+        downloadBtn.addEventListener('click', function() {
+            if (!currentImageUrl) {
+                showError('Tidak ada gambar untuk diunduh');
+                return;
+            }
+            
+            const link = document.createElement('a');
+            link.href = currentImageUrl;
+            const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+            link.download = `iqc-chat-${timestamp}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        });
+        
+        // Buat gambar baru
+        newBtn.addEventListener('click', function() {
+            resultSection.classList.remove('active');
+            disableScroll();
+            window.scrollTo(0, 0);
+        });
+        
+        // Enter key to trigger generate
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !loadingOverlay.classList.contains('active')) {
+                generateBtn.click();
+            }
+        });
+        
+        // Auto-scroll ke atas saat halaman dimuat
+        window.addEventListener('load', function() {
+            window.scrollTo(0, 0);
+            disableScroll();
+            
+            // Coba test API dengan contoh URL
+            console.log('Contoh API URL untuk testing:');
+            console.log('https://api-faa.my.id/faa/iqc?prompt=Hahahha');
+        });
+    </script>
+</body>
+</html>
